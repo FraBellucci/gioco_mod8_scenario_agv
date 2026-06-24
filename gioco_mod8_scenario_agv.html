@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>MOD8 – Scenario AGV: Cosa fai?</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#0d47a1,#1565c0,#1976d2);min-height:100vh;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.container{background:#fff;width:800px;height:550px;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.header{background:linear-gradient(135deg,#0d47a1,#1565c0);color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.header h1{font-size:15px;font-weight:700}.header p{font-size:11px;opacity:.8;margin-top:1px}
+button{padding:7px 13px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s}
+.btn-white{background:#fff;color:#0d47a1}.btn-white:hover{background:#e3f2fd}
+.btn-outline{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4)}.btn-outline:hover{background:rgba(255,255,255,.25)}
+.btn-group{display:flex;gap:8px}
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.hidden{display:none!important}
+.instr{padding:18px 24px;overflow-y:auto;flex:1}
+.instr h2{color:#1b5e20;font-size:24px;margin-bottom:10px; margin-top: 20px}
+.instr p,.instr li{font-size:20px;line-height:1.6;color:#444;margin-bottom:5px; margin-top: 20px}
+.instr ul{margin-left:18px;margin-bottom:10px}
+.agv-info{background:#e3f2fd;border-left:4px solid #1565c0;border-radius:8px;padding:12px 14px;font-size:13px;color:#0d47a1;margin:10px 0;line-height:1.5}
+.start-btn{background:linear-gradient(135deg,#0d47a1,#1565c0);color:#fff;padding:11px 32px;font-size:14px;border-radius:8px;display:block;margin:14px auto 0;cursor:pointer;border:none;font-weight:600}
+.start-btn:hover{transform:translateY(-2px)}
+.game-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:12px 18px;gap:8px}
+.status-bar{display:flex;align-items:center;gap:12px;flex-shrink:0;font-size:12px;color:#555}
+.q-badge{background:#1565c0;color:#fff;border-radius:20px;padding:2px 12px;font-size:12px;font-weight:700}
+.prog-bar{flex:1;height:6px;background:#eee;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#0d47a1,#90caf9);border-radius:3px;transition:width .4s}
+.score-lbl{font-weight:700;color:#0d47a1;white-space:nowrap}
+.scenario-card{background:#f8f9fa;border:2px solid #bbdefb;border-radius:12px;padding:13px 16px;font-size:16px;color:#333;line-height:1.4;flex-shrink:0;transition:all .3s}
+.scenario-card.correct-card{border-color:#1565c0;background:#e3f2fd}
+.scenario-card.wrong-card{border-color:#c62828;background:#ffebee}
+.scene-label{font-size:14px;font-weight:700;text-transform:uppercase;color:#546e7a;margin-bottom:5px;display:block}
+.options-list{display:flex;flex-direction:column;gap:6px;flex-shrink:0; font-size:13px}
+.opt-btn{text-align:left;background:#f5f5f5;border:2px solid #e0e0e0;border-radius:8px;padding:9px 13px;font-size:14px;color:#333;cursor:pointer;transition:all .15s;line-height:1.4;font-weight:500}
+.opt-btn:hover:not(:disabled){border-color:#1565c0;background:#e3f2fd}
+.opt-btn:disabled{cursor:not-allowed}
+.opt-btn.opt-correct{border-color:#1565c0;background:#e3f2fd;color:#0d47a1;font-weight:700}
+.opt-btn.opt-wrong{border-color:#c62828;background:#ffebee;color:#b71c1c}
+.opt-btn.opt-reveal{border-color:#1565c0;background:#e3f2fd;color:#0d47a1;font-weight:700}
+.feedback-area{background:#e3f2fd;border-left:4px solid #1565c0;border-radius:8px;padding:9px 14px;font-size:12px;color:#0d47a1;line-height:1.5;display:none;flex-shrink:0}
+.feedback-area.show-fb{display:block}
+.next-row{display:flex;justify-content:flex-end;flex-shrink:0}
+.next-btn{background:linear-gradient(135deg,#0d47a1,#1565c0);color:#fff;padding:8px 22px;font-size:12px;border-radius:7px;cursor:pointer;border:none;font-weight:600;display:none}
+.next-btn.show{display:block}
+.result-page{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.result-box{text-align:center;max-width:500px}
+.result-icon{font-size:55px;margin-bottom:12px}
+.result-box h2{font-size:20px;font-weight:700;color:#0d47a1;margin-bottom:8px}
+.result-box p{font-size:13px;color:#555;line-height:1.6;margin-bottom:15px}
+.result-score{background:#e3f2fd;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:700;color:#0d47a1;margin-bottom:15px;display:inline-block}
+.result-btns{display:flex;gap:10px;justify-content:center}
+.btn-prim{background:linear-gradient(135deg,#0d47a1,#1565c0);color:#fff;padding:10px 24px;font-size:13px;border-radius:8px;cursor:pointer;border:none;font-weight:600}
+.btn-sec{background:#78909c;color:#fff;padding:10px 24px;font-size:13px;border-radius:8px;cursor:pointer;border:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div><h1>🤖 Scenario AGV — Cosa Fai?</h1><p>Modulo 8 – Logistica 4.0: AI, AGV e sistemi automatizzati</p></div>
+    <div class="btn-group">
+      <button class="btn-outline" onclick="resetGame()">🔄 Rigioca</button>
+      <button class="btn-white" onclick="window.close()">Torna al corso</button>
+    </div>
+  </div>
+  <div class="content">
+    <div id="instrPage" class="instr">
+      <h2>🎯 Lavorare con i robot in magazzino</h2>
+      <div class="agv-info">🤖 <strong>AGV (Automated Guided Vehicle)</strong> e <strong>AMR (Autonomous Mobile Robot)</strong> sono veicoli autonomi sempre più presenti nei magazzini logistici. Non si fermano da soli: seguono percorsi programmati e reagiscono ai sensori. Sapere come comportarsi con loro è una questione di sicurezza.</div>
+      <p>Ti vengono presentati <strong>7 scenari</strong> con un AGV. Scegli il comportamento corretto tra 3 opzioni.</p>
+      <ul><li>Una sola risposta è corretta</li><li>Leggi sempre il feedback per capire il perché</li></ul>
+      <button class="start-btn" onclick="startGame()">▶ Inizia il Gioco</button>
+    </div>
+    <div id="gamePage" class="game-wrap hidden">
+      <div class="status-bar">
+        <span class="q-badge">Scenario <span id="qNum">1</span>/7</span>
+        <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:14.3%"></div></div>
+        <span class="score-lbl">✅ <span id="scoreVal">0</span>/7</span>
+      </div>
+      <div class="scenario-card" id="scenCard">
+        <span class="scene-label" id="scenLabel"></span>
+        <span id="scenText"></span>
+      </div>
+      <div class="options-list" id="optsList"></div>
+      <div class="feedback-area" id="feedbackArea"></div>
+      <div class="next-row">
+        <button class="next-btn" id="nextBtn" onclick="nextQ()">Prossimo scenario ▶</button>
+      </div>
+    </div>
+    <div id="resultPage" class="result-page hidden">
+      <div class="result-box">
+        <div class="result-icon" id="resIcon"></div>
+        <h2 id="resTitle"></h2>
+        <p id="resText"></p>
+        <div class="result-score" id="resScore"></div>
+        <div class="result-btns">
+          <button class="btn-prim" onclick="resetGame()">🔄 Rigioca</button>
+          <button class="btn-sec" onclick="window.close()">Torna al corso</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const QS=[
+  {label:'🚦 Corridoio AGV',text:'Un AGV si avvicina lungo il corridoio programmato. Devi attraversare quel corridoio per raggiungere il tuo posto.',ans:1,opts:['Attraverso velocemente davanti all\'AGV','Aspetto che l\'AGV passi completamente, poi attraverso','Alzo una mano e mi metto al centro del corridoio per fermarlo'],fb:'L\'AGV segue il suo percorso con sensori: NON è garantito che si fermi in tempo. La regola è sempre cedere il passo al veicolo automatizzato. Aspetta che passi completamente prima di attraversare.'},
+  {label:'🔴 Pulsante di emergenza',text:'Un AGV si è bloccato inaspettatamente in mezzo al corridoio. Un collega vuole smontarlo per spostarlo manualmente.',ans:0,opts:['Avviso il responsabile di turno o la sala controllo','Aiuto il collega a spostarlo manualmente','Premo io stesso il pulsante di ripristino sull\'AGV'],fb:'Un AGV fermo potrebbe riavviarsi improvvisamente. Solo il personale autorizzato può intervenire. Il tuo compito è avvisare subito il responsabile e tenere l\'area sgombra.'},
+  {label:'⚡ Zona di ricarica',text:'Passi vicino alla stazione di ricarica degli AGV. Noti che un cavo è leggermente scollegato e un AGV sta per agganciarsi.',ans:2,opts:['Sistemo io il cavo: è una cosa semplice','Ignoro la situazione: tanto l\'AGV ha sensori di sicurezza','Segnalo subito al responsabile senza toccare nulla'],fb:'Le stazioni di ricarica degli AGV lavorano con tensioni elevate. Anche un intervento "semplice" senza autorizzazione può essere pericoloso. Segnala sempre e lascia intervenire chi è autorizzato.'},
+  {label:'📦 Deposito pallet',text:'Devi depositare un pallet in una posizione che si trova sul percorso programmato di un AGV. Non c\'è altro posto disponibile.',ans:1,opts:['Deposito il pallet lì: l\'AGV scansa gli ostacoli da solo','Segnalo al preposto che non c\'è posto alternativo e aspetto istruzioni','Deposito il pallet lì ma metto un cono arancione come segnale'],fb:'Un pallet fuori posizione può bloccare o far deviare l\'AGV in modo imprevedibile. Il preposto è la persona giusta per trovare una soluzione: non improvvisare mai con i percorsi degli AGV.'},
+  {label:'🔊 Allarme acustico',text:'Mentre lavori nell\'area di picking automatizzato, senti l\'allarme acustico dell\'AGV. L\'AGV è dietro di te.',ans:0,opts:['Mi sposto subito verso l\'area pedonale delimitata senza girare','Resto fermo: è l\'AGV che deve girarmi intorno','Accelero il passo cercando di superarlo'],fb:'L\'allarme acustico significa che l\'AGV ha rilevato un ostacolo (tu) e potrebbe rallentare ma non fermarsi definitivamente. Spostarsi nell\'area pedonale delimitata è sempre la risposta corretta.'},
+  {label:'🖥️ Interfaccia AMR',text:'Il tuo nuovo magazzino usa un sistema AMR gestito da un\'app su tablet. Ti chiedono di assegnare manualmente un task all\'AMR senza aver ricevuto formazione specifica.',ans:2,opts:['Lo faccio: sembra semplice dall\'interfaccia','Lo faccio ma con molta attenzione','Rifiuto educatamente e chiedo di ricevere formazione prima'],fb:'Operare sistemi automatizzati senza formazione specifica è un rischio sia per te che per il sistema. Un task mal assegnato può creare conflitti nel percorso. Chiedi sempre formazione prima di operare su sistemi nuovi.'},
+  {label:'🚧 Manutenzione',text:'Un tecnico sta effettuando manutenzione su un AGV in un\'area delimitata con nastro giallo. Devi passare dall\'altra parte.',ans:1,opts:['Entro nell\'area facendo attenzione: il nastro giallo è solo indicativo','Trovo un percorso alternativo aggirando la zona delimitata','Chiedo al tecnico se posso passare velocemente'],fb:'Il nastro di delimitazione durante la manutenzione su sistemi automatizzati non è "indicativo" — è un confine di sicurezza. L\'AGV potrebbe riavviarsi in qualsiasi momento durante la manutenzione. Usa sempre un percorso alternativo.'},
+];
+let cur=0,score=0,answered=false;
+function startGame(){cur=0;score=0;document.getElementById('instrPage').classList.add('hidden');document.getElementById('gamePage').classList.remove('hidden');showQ()}
+function showQ(){
+  answered=false;const q=QS[cur];
+  document.getElementById('qNum').textContent=cur+1;
+  document.getElementById('progFill').style.width=((cur+1)/7*100)+'%';
+  document.getElementById('scoreVal').textContent=score;
+  document.getElementById('scenLabel').textContent=q.label;
+  document.getElementById('scenText').textContent=q.text;
+  document.getElementById('scenCard').className='scenario-card';
+  document.getElementById('feedbackArea').className='feedback-area';
+  document.getElementById('nextBtn').className='next-btn';
+  const ol=document.getElementById('optsList');ol.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='opt-btn';b.textContent=(i===0?'a) ':i===1?'b) ':'c) ')+opt;
+    b.onclick=()=>answer(i);
+    ol.appendChild(b);
+  });
+}
+function answer(idx){
+  if(answered)return;answered=true;
+  const q=QS[cur];const correct=idx===q.ans;
+  if(correct)score++;
+  document.getElementById('scoreVal').textContent=score;
+  const btns=document.getElementById('optsList').children;
+  for(let i=0;i<btns.length;i++){
+    btns[i].disabled=true;
+    if(i===idx)btns[i].className='opt-btn '+(correct?'opt-correct':'opt-wrong');
+    if(!correct&&i===q.ans)btns[i].className='opt-btn opt-reveal';
+  }
+  document.getElementById('scenCard').className='scenario-card '+(correct?'correct-card':'wrong-card');
+  const fb=document.getElementById('feedbackArea');
+  fb.textContent=(correct?'✅ ':'❌ ')+q.fb;fb.className='feedback-area show-fb';
+  document.getElementById('nextBtn').className='next-btn show';
+}
+function nextQ(){cur++;if(cur>=7){showResult();return;}showQ()}
+function showResult(){
+  document.getElementById('gamePage').classList.add('hidden');
+  document.getElementById('resultPage').classList.remove('hidden');
+  const pct=score/7;
+  document.getElementById('resIcon').textContent=pct>=0.71?'🏆':pct>=0.5?'👍':'🤖';
+  document.getElementById('resTitle').textContent=pct>=0.71?'Ottimo! Sai lavorare con gli AGV in sicurezza!':pct>=0.5?'Buona base — ripassа i casi critici':'Ripassа il Modulo 9 sui sistemi automatizzati!';
+  document.getElementById('resText').textContent=pct>=0.71?'Conosci le regole fondamentali per convivere in sicurezza con i veicoli automatizzati. Ricorda: cedere sempre il passo, non intervenire mai senza autorizzazione, usare sempre i percorsi pedonali.':'Ricorda la regola d\'oro: con gli AGV non improvvisare mai. Percorsi pedonali, autorizzazioni, segnalazioni al preposto sono sempre la scelta giusta.';
+  document.getElementById('resScore').textContent=score+'/7 scenari corretti';
+}
+function resetGame(){
+  document.getElementById('resultPage').classList.add('hidden');
+  document.getElementById('gamePage').classList.add('hidden');
+  document.getElementById('instrPage').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
